@@ -29,19 +29,19 @@ PLATFORMS = {
     "Apple TV+": "Международный стриминг",
 }
 
-POSTER_SLUGS = {
-    "Начало": "nachalo",
-    "Зелёная миля": "zelenaya_milya",
-    "Паразиты": "parazity",
-    "Интерстеллар": "interstellar",
-    "Шрек": "shrek",
-    "Один дома": "odin_doma",
-    "Молчание ягнят": "molchanie_yagnyat",
-    "Ла-Ла Ленд": "la_la_land",
-    "Как приручить дракона": "drakon",
-    "Дюна": "duna",
-    "Достать ножи": "nozhi",
-    "Социальная сеть": "social_network",
+POSTER_FILES = {
+    "Начало": "nachalo.jpg",
+    "Зелёная миля": "zelenaya_milya.jpg",
+    "Паразиты": "parazity.png",
+    "Интерстеллар": "interstellar.jpg",
+    "Шрек": "shrek.jpg",
+    "Один дома": "odin_doma.jpg",
+    "Молчание ягнят": "molchanie_yagnyat.jpg",
+    "Ла-Ла Ленд": "la_la_land.png",
+    "Как приручить дракона": "drakon.jpg",
+    "Дюна": "duna.jpg",
+    "Достать ножи": "nozhi.jpeg",
+    "Социальная сеть": "social_network.png",
 }
 
 MOVIES = [
@@ -197,9 +197,9 @@ class Command(BaseCommand):
                     "companions": data.get("companions", ""),
                 },
             )
-            slug = POSTER_SLUGS.get(data["title"])
-            if slug:
-                movie.poster_url = f"/static/catalog/posters/{slug}.svg"
+            poster_file = POSTER_FILES.get(data["title"])
+            if poster_file:
+                movie.poster_url = f"/static/catalog/posters/{poster_file}"
             movie.trailer_url = (
                 "https://www.youtube.com/results?search_query="
                 + quote(f"{data['title']} трейлер")

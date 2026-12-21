@@ -101,7 +101,15 @@
             font-weight: 700;
             font-size: 17px;
         }
-        .movie-card img.poster { width: 100%; object-fit: cover; display: block; }
+        .movie-card img.poster {
+            width: 100%;
+            height: 270px;
+            object-fit: cover;
+            display: block;
+            padding: 0;
+            background: none;
+            border-radius: 0;
+        }
         .movie-info { padding: 10px 12px 12px; display: grid; gap: 4px; }
         .movie-title { font-weight: 600; font-size: 15px; line-height: 1.3; }
         .movie-meta { color: var(--muted); font-size: 13px; }
@@ -185,6 +193,14 @@
             padding: 18px;
             font-weight: 700;
             font-size: 20px;
+        }
+        .split img.poster-big {
+            min-height: 0;
+            height: auto;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            padding: 0;
+            background: none;
         }
         .meta-list { margin: 0; padding: 0; list-style: none; }
         .meta-list li { margin-bottom: 5px; font-size: 14px; }
