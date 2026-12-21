@@ -49,6 +49,15 @@ class ProfileAdmin(admin.ModelAdmin):
     list_filter = ("role", "banned")
     search_fields = ("user__username", "user__email")
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        # Роль ADMIN даёт доступ к административной панели
+        user = obj.user
+        user.is_staff = obj.role == Profile.Role.ADMIN
+        if obj.role == Profile.Role.ADMIN:
+            user.is_superuser = True
+        user.save(update_fields=["is_staff", "is_superuser"])
+
 
 @admin.register(ListItem)
 class ListItemAdmin(admin.ModelAdmin):

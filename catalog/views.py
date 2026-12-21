@@ -11,8 +11,8 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, PasswordResetForm, ProfileForm, RegisterForm, ReviewForm
-from .models import Genre, ListItem, Mood, Movie, Platform, Profile, Review
+from .forms import LoginForm, ProfileForm, RegisterForm, ReviewForm
+from .models import Genre, ListItem, Mood, Movie, Profile, Review
 
 User = get_user_model()
 
@@ -371,6 +371,10 @@ def login_view(request):
                 messages.error(request, "Учётная запись заблокирована администратором.")
             else:
                 auth_login(request, user)
+                if profile.role == Profile.Role.ADMIN and not (user.is_staff and user.is_superuser):
+                    user.is_staff = True
+                    user.is_superuser = True
+                    user.save(update_fields=["is_staff", "is_superuser"])
                 if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
                     return redirect(next_url)
                 return redirect("catalog:home")
@@ -384,11 +388,3 @@ def logout_view(request):
     logout(request)
     messages.info(request, "Вы вышли из учётной записи.")
     return redirect("catalog:home")
-
-
-def password_reset(request):
-    form = PasswordResetForm(request.POST or None)
-    sent = False
-    if request.method == "POST" and form.is_valid():
-        sent = True
-    return render(request, "catalog/password_reset.html", {"form": form, "sent": sent})

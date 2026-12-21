@@ -4,6 +4,8 @@
     python manage.py seed_demo
 """
 
+from urllib.parse import quote
+
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 
@@ -25,6 +27,21 @@ PLATFORMS = {
     "Okko": "Онлайн-кинотеатр",
     "Netflix": "Международный стриминг",
     "Apple TV+": "Международный стриминг",
+}
+
+POSTER_SLUGS = {
+    "Начало": "nachalo",
+    "Зелёная миля": "zelenaya_milya",
+    "Паразиты": "parazity",
+    "Интерстеллар": "interstellar",
+    "Шрек": "shrek",
+    "Один дома": "odin_doma",
+    "Молчание ягнят": "molchanie_yagnyat",
+    "Ла-Ла Ленд": "la_la_land",
+    "Как приручить дракона": "drakon",
+    "Дюна": "duna",
+    "Достать ножи": "nozhi",
+    "Социальная сеть": "social_network",
 }
 
 MOVIES = [
@@ -180,6 +197,14 @@ class Command(BaseCommand):
                     "companions": data.get("companions", ""),
                 },
             )
+            slug = POSTER_SLUGS.get(data["title"])
+            if slug:
+                movie.poster_url = f"/static/catalog/posters/{slug}.svg"
+            movie.trailer_url = (
+                "https://www.youtube.com/results?search_query="
+                + quote(f"{data['title']} трейлер")
+            )
+            movie.save(update_fields=["poster_url", "trailer_url"])
             movie.genres.set([genres[g] for g in data.get("genres", [])])
             movie.moods.set([moods[m] for m in data.get("moods", [])])
             for platform_name, access_type in data.get("platforms", []):
