@@ -10,7 +10,12 @@ User = get_user_model()
 
 class RegisterForm(forms.Form):
     email = forms.EmailField(label="Электронная почта", widget=forms.EmailInput(attrs={"autofocus": True}))
-    password1 = forms.CharField(label="Пароль", widget=forms.PasswordInput)
+    password1 = forms.CharField(
+        label="Пароль",
+        widget=forms.PasswordInput,
+        help_text="Не менее 8 символов. Не только цифры, не слишком простой "
+                  "(например, qwerty или 12345678) и не похожий на адрес почты.",
+    )
     password2 = forms.CharField(label="Подтверждение пароля", widget=forms.PasswordInput)
 
     def clean_email(self):
@@ -46,8 +51,13 @@ class PasswordResetForm(forms.Form):
 
 class ProfileForm(forms.Form):
     email = forms.EmailField(label="Электронная почта")
-    new_password = forms.CharField(label="Новый пароль", widget=forms.PasswordInput, required=False,
-                                   help_text="Оставьте пустым, если менять пароль не нужно.")
+    new_password = forms.CharField(
+        label="Новый пароль",
+        widget=forms.PasswordInput,
+        required=False,
+        help_text="Оставьте пустым, если менять пароль не нужно. Требования: не менее 8 символов, "
+                  "не только цифры, не простой пароль и не похожий на адрес почты.",
+    )
     new_password2 = forms.CharField(label="Повтор нового пароля", widget=forms.PasswordInput, required=False)
 
     def clean_email(self):
