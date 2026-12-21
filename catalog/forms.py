@@ -3,6 +3,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -24,7 +25,10 @@ class RegisterForm(forms.Form):
         if p1 and p2 and p1 != p2:
             self.add_error("password2", "Пароли не совпадают.")
         if p1:
-            validate_password(p1, User(username=data.get("email", "")))
+            try:
+                validate_password(p1, User(username=data.get("email", "")))
+            except ValidationError as exc:
+                self.add_error("password1", exc)
         return data
 
 
@@ -60,7 +64,10 @@ class ProfileForm(forms.Form):
             if p1 != p2:
                 self.add_error("new_password2", "Пароли не совпадают.")
             elif p1:
-                validate_password(p1, self.user)
+                try:
+                    validate_password(p1, self.user)
+                except ValidationError as exc:
+                    self.add_error("new_password", exc)
         return data
 
     def __init__(self, *args, user=None, **kwargs):
