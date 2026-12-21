@@ -204,6 +204,19 @@ def review_create(request, movie_id):
     return redirect(reverse("catalog:movie_detail", args=[movie.pk]))
 
 
+@login_required
+@require_POST
+def review_delete(request, review_id):
+    """Удаление собственного отзыва (администратор может удалить любой)."""
+    review = get_object_or_404(Review, pk=review_id)
+    if review.user_id != request.user.id and not request.user.is_staff:
+        raise Http404("Отзыв не найден")
+    movie_id = review.movie_id
+    review.delete()
+    messages.info(request, "Отзыв удалён.")
+    return redirect(reverse("catalog:movie_detail", args=[movie_id]))
+
+
 # ---------- Контекстный подбор ----------
 
 TIME_CHOICES = [

@@ -19,6 +19,7 @@ urlpatterns = [
     path("movie/<int:movie_id>/", views.movie_detail, name="movie_detail"),
     path("movie/<int:movie_id>/list/", views.movie_list_toggle, name="movie_list_toggle"),
     path("movie/<int:movie_id>/review/", views.review_create, name="review_create"),
+    path("review/<int:review_id>/delete/", views.review_delete, name="review_delete"),
 
     # Контекстный подбор по настроению, времени и компании
     path("selection/", views.selection, name="selection"),

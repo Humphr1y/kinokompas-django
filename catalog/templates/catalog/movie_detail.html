@@ -116,6 +116,13 @@
                 <span>{{ review.user.email|default:review.user.username }}</span>
                 <span class="movie-meta">{{ review.created_at|date:"d.m.Y" }}</span>
                 {% if review.spoiler_free %}<span class="badge">без спойлеров</span>{% endif %}
+                {% if review.user_id == user.id or user.is_staff %}
+                    <form method="post" action="{% url 'catalog:review_delete' review.pk %}"
+                          style="margin-left: auto;">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-danger" type="submit">Удалить</button>
+                    </form>
+                {% endif %}
             </div>
             {% if review.text %}
                 <div class="review-body">
