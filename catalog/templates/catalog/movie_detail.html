@@ -1,0 +1,130 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}{{ movie.title }} — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 20px;">
+    <div class="split">
+        <div>
+            {% if movie.poster_url %}
+                <img class="poster-big" src="{{ movie.poster_url }}" alt="{{ movie.title }}" style="object-fit: cover;">
+            {% else %}
+                <div class="poster-big">{{ movie.title }}</div>
+            {% endif %}
+        </div>
+        <div>
+            <h1>{{ movie.title }}</h1>
+            {% if movie.original_title %}
+                <p class="sub">{{ movie.original_title }}</p>
+            {% endif %}
+
+            <ul class="meta-list">
+                <li><b>Рейтинг:</b> ★ {{ movie.rating }}{% if avg_score %} · оценка пользователей: {{ avg_score|floatformat:1 }}{% endif %}</li>
+                <li><b>Год:</b> {{ movie.year }}</li>
+                <li><b>Страна:</b> {{ movie.country }}</li>
+                <li><b>Жанры:</b>
+                    {% for g in movie.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+                </li>
+                <li><b>Длительность:</b> {% if movie.duration %}{{ movie.duration }} мин{% else %}—{% endif %}</li>
+                <li><b>Режиссёр:</b> {{ movie.director|default:"—" }}</li>
+                <li><b>Актёры:</b> {{ movie.actors|default:"—" }}</li>
+            </ul>
+
+            {% if movie.description %}
+                <p style="margin-top: 14px;">{{ movie.description }}</p>
+            {% endif %}
+
+            {% if movie.trailer_url %}
+                <p style="margin-top: 14px;">
+                    <a class="btn" href="{{ movie.trailer_url }}" target="_blank" rel="noopener">Смотреть трейлер</a>
+                </p>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div style="margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap;">
+                    {% for value, label in list_types %}
+                        <form method="post" action="{% url 'catalog:movie_list_toggle' movie.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="list_type" value="{{ value }}">
+                            {% if value in in_lists %}
+                                <button class="btn btn-sm btn-primary" type="submit">✓ {{ label }}</button>
+                            {% else %}
+                                <button class="btn btn-sm" type="submit">+ {{ label }}</button>
+                            {% endif %}
+                        </form>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="margin-top: 16px;">
+                    <a href="{% url 'catalog:login' %}?next={{ request.path|urlencode }}">Войдите</a>,
+                    чтобы добавить фильм в списки и оставить отзыв.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom: 20px;">
+    <h2>Где смотреть</h2>
+    {% if platform_links %}
+        <div class="platforms">
+            {% for link in platform_links %}
+                <div class="platform-row">
+                    <span>{{ link.platform.name }}</span>
+                    <span class="access">{{ link.get_access_type_display }}</span>
+                </div>
+            {% endfor %}
+        </div>
+        <p class="help" style="margin-top: 10px;">
+            Способ доступа: подписка, аренда, покупка или бесплатно. Переход по ссылке на платформу
+            не выполняется — откройте приложение платформы самостоятельно.
+        </p>
+    {% else %}
+        <div class="empty">Фильм пока недоступен ни на одной платформе.</div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Отзывы и оценки</h2>
+
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'catalog:review_create' movie.pk %}" style="margin-bottom: 18px;">
+            {% csrf_token %}
+            <div class="form-row">
+                <label for="id_score">Оценка (1–10)</label>
+                <input id="id_score" type="number" name="score" min="1" max="10" required>
+            </div>
+            <div class="form-row">
+                <label for="id_text">Отзыв</label>
+                <textarea id="id_text" name="text" rows="3" placeholder="Ваше мнение о фильме"></textarea>
+            </div>
+            <label style="display: flex; gap: 8px; align-items: center; font-size: 14px;">
+                <input type="checkbox" name="spoiler_free"> Без спойлеров
+            </label>
+            <p style="margin-top: 10px;">
+                <button class="btn btn-primary" type="submit">Отправить</button>
+            </p>
+        </form>
+    {% else %}
+        <p class="sub"><a href="{% url 'catalog:login' %}?next={{ request.path|urlencode }}">Войдите</a>, чтобы оставить отзыв.</p>
+    {% endif %}
+
+    {% for review in reviews %}
+        <div class="review">
+            <div class="review-head">
+                <span class="score">★ {{ review.score }}</span>
+                <span>{{ review.user.email|default:review.user.username }}</span>
+                <span class="movie-meta">{{ review.created_at|date:"d.m.Y" }}</span>
+                {% if review.spoiler_free %}<span class="badge">без спойлеров</span>{% endif %}
+            </div>
+            {% if review.text %}
+                <div class="review-body">
+                    {% if review.spoiler_free %}{{ review.text }}{% else %}<span class="spoiler" title="Наведите, чтобы показать">{{ review.text }}</span>{% endif %}
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty">Отзывов пока нет.</div>
+    {% endfor %}
+</div>
+{% endblock %}

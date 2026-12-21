@@ -1,0 +1,26 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Редактирование профиля — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px;">
+    <h1>Редактирование профиля</h1>
+    <p class="sub">Измените адрес электронной почты или пароль.</p>
+
+    <form method="post" action="">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<span class="help">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <p style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary" type="submit">Сохранить</button>
+            <a class="btn" href="{% url 'catalog:profile' %}">Отмена</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

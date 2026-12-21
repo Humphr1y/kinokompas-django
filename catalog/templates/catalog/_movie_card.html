@@ -1,0 +1,16 @@
+﻿<a class="movie-card" href="{% url 'catalog:movie_detail' movie.pk %}">
+    {% if movie.poster_url %}
+        <img class="poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}">
+    {% else %}
+        <div class="poster">{{ movie.title }}</div>
+    {% endif %}
+    <div class="movie-info">
+        <div class="movie-title">{{ movie.title }}</div>
+        <div class="movie-meta">{{ movie.year }} 路 {{ movie.country }}</div>
+        <div class="movie-meta">
+            {% for g in movie.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </div>
+        <div class="rating">鈽?{{ movie.rating }}</div>
+    </div>
+</a>
+

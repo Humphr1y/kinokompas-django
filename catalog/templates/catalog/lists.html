@@ -1,0 +1,35 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Списки — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Мои списки</h1>
+    <p class="sub">Фильмы, которые вы хотите посмотреть, уже посмотрели или добавили в избранное.</p>
+
+    <div class="tabs">
+        {% for t in tabs %}
+            <a class="tab {% if t.active %}active{% endif %}"
+               href="{% url 'catalog:lists' %}?tab={{ t.value }}">
+                {{ t.label }}<small>{{ t.count }}</small>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if items %}
+        <div class="grid">
+            {% for item in items %}
+                <div style="display: grid; gap: 8px;">
+                    {% include "catalog/_movie_card.html" with movie=item.movie %}
+                    <form method="post" action="{% url 'catalog:list_item_remove' item.pk %}">
+                        {% csrf_token %}
+                        <button class="btn btn-sm btn-danger" type="submit" style="width: 100%;">Удалить из списка</button>
+                    </form>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">В этом списке пока нет фильмов.</div>
+    {% endif %}
+</div>
+{% endblock %}

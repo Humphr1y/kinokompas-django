@@ -1,0 +1,57 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Контекстный подбор — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 20px;">
+    <h1>Контекстный подбор</h1>
+    <p class="sub">Укажите настроение, доступное время и компанию — подберём подходящие фильмы.</p>
+
+    <form method="get" action="">
+        <div class="filters">
+            <div>
+                <label for="s-mood">Настроение</label>
+                <select id="s-mood" name="mood">
+                    <option value="">Любое</option>
+                    {% for m in moods %}
+                        <option value="{{ m.pk }}" {% if selected.mood == m.pk|stringformat:"s" %}selected{% endif %}>{{ m.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="s-time">Доступное время</label>
+                <select id="s-time" name="time">
+                    {% for value, label in time_choices %}
+                        <option value="{{ value }}" {% if selected.time == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="s-company">Компания</label>
+                <select id="s-company" name="company">
+                    {% for value, label in company_choices %}
+                        <option value="{{ value }}" {% if selected.company == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Подобрать</button>
+        <a class="btn" href="{% url 'catalog:selection' %}">Сбросить</a>
+    </form>
+</div>
+
+{% if applied %}
+    <div class="card">
+        <h2>Подобранные фильмы</h2>
+        {% if results %}
+            <div class="grid">
+                {% for movie in results %}
+                    {% include "catalog/_movie_card.html" %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">По заданным параметрам ничего не найдено. Попробуйте изменить условия подбора.</div>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

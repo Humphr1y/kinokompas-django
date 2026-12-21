@@ -1,0 +1,28 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Главная — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 22px;">
+    <h1>Что посмотреть?</h1>
+    <p class="sub">
+        «КиноКомпас» помогает выбрать фильм или сериал и показывает, на каких платформах
+        его можно посмотреть.
+    </p>
+    <a class="btn btn-primary" href="{% url 'catalog:selection' %}">Контекстный подбор</a>
+    <a class="btn" href="{% url 'catalog:catalog' %}">Перейти в каталог</a>
+</div>
+
+<div class="card">
+    <h2>{% if user.is_authenticated %}Рекомендовано для вас{% else %}Популярные фильмы{% endif %}</h2>
+    {% if recommendations %}
+        <div class="grid">
+            {% for movie in recommendations %}
+                {% include "catalog/_movie_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">В каталоге пока нет фильмов.</div>
+    {% endif %}
+</div>
+{% endblock %}

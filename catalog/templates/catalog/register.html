@@ -1,0 +1,25 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Регистрация — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px; margin: 0 auto;">
+    <h1>Регистрация</h1>
+    <p class="sub">Создайте учётную запись, чтобы вести списки, ставить оценки и получать рекомендации.</p>
+
+    <form method="post" action="">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-row">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <p style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+            <a class="btn" href="{% url 'catalog:login' %}">У меня есть аккаунт</a>
+        </p>
+    </form>
+</div>
+{% endblock %}

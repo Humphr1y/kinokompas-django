@@ -1,0 +1,97 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Каталог — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Каталог фильмов и сериалов</h1>
+    <p class="sub">Поиск по названию и фильтрация по жанру, году, стране, рейтингу и продолжительности.</p>
+
+    <form method="get" action="">
+        <div class="filters">
+            <div>
+                <label for="f-q">Название</label>
+                <input id="f-q" type="text" name="q" value="{{ filters.q }}" placeholder="Например, Начало">
+            </div>
+            <div>
+                <label for="f-genre">Жанр</label>
+                <select id="f-genre" name="genre">
+                    <option value="">Все жанры</option>
+                    {% for g in genres %}
+                        <option value="{{ g.pk }}" {% if filters.genre == g.pk|stringformat:"s" %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="f-year">Год</label>
+                <select id="f-year" name="year">
+                    <option value="">Любой год</option>
+                    {% for y in years %}
+                        <option value="{{ y }}" {% if filters.year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="f-country">Страна</label>
+                <select id="f-country" name="country">
+                    <option value="">Все страны</option>
+                    {% for c in countries %}
+                        <option value="{{ c }}" {% if filters.country == c %}selected{% endif %}>{{ c }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="f-rating">Рейтинг от</label>
+                <select id="f-rating" name="rating">
+                    <option value="">Любой</option>
+                    <option value="9" {% if filters.rating == "9" %}selected{% endif %}>9.0 и выше</option>
+                    <option value="8" {% if filters.rating == "8" %}selected{% endif %}>8.0 и выше</option>
+                    <option value="7" {% if filters.rating == "7" %}selected{% endif %}>7.0 и выше</option>
+                    <option value="6" {% if filters.rating == "6" %}selected{% endif %}>6.0 и выше</option>
+                </select>
+            </div>
+            <div>
+                <label for="f-duration">Продолжительность</label>
+                <select id="f-duration" name="duration">
+                    <option value="">Любая</option>
+                    <option value="short" {% if filters.duration == "short" %}selected{% endif %}>До 1 часа</option>
+                    <option value="medium" {% if filters.duration == "medium" %}selected{% endif %}>1–2 часа</option>
+                    <option value="long" {% if filters.duration == "long" %}selected{% endif %}>Более 2 часов</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Найти</button>
+        <a class="btn" href="{% url 'catalog:catalog' %}">Сбросить</a>
+    </form>
+
+    <p class="sub" style="margin-top: 18px;">Найдено фильмов: {{ page_obj.paginator.count }}</p>
+
+    {% if page_obj.object_list %}
+        <div class="grid">
+            {% for movie in page_obj.object_list %}
+                {% include "catalog/_movie_card.html" %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">Ничего не найдено. Попробуйте изменить запрос или фильтры.</div>
+    {% endif %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pager">
+            {% if page_obj.has_previous %}
+                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ page_obj.previous_page_number }}">← Назад</a>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if num == page_obj.number %}
+                    <span class="cur">{{ num }}</span>
+                {% else %}
+                    <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ num }}">{{ num }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ page_obj.next_page_number }}">Вперёд →</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

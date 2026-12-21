@@ -1,0 +1,26 @@
+{% extends "catalog/base.html" %}
+
+{% block title %}Профиль — КиноКомпас{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Профиль</h1>
+    <p class="sub">Личные данные и статистика.</p>
+
+    <ul class="meta-list">
+        <li><b>Электронная почта:</b> {{ user.email|default:user.username }}</li>
+        <li><b>Роль:</b> {{ profile.get_role_display }}</li>
+        <li><b>В списках:</b> {{ list_count }} фильм(ов)</li>
+        <li><b>Отзывов:</b> {{ review_count }}</li>
+        {% if profile.banned %}<li><b>Статус:</b> заблокирован</li>{% endif %}
+    </ul>
+
+    <p style="margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap;">
+        <a class="btn btn-primary" href="{% url 'catalog:profile_edit' %}">Редактировать профиль</a>
+        <a class="btn" href="{% url 'catalog:logout' %}">Выйти</a>
+        {% if profile.role == "ADMIN" %}
+            <a class="btn" href="/admin/">Административная панель</a>
+        {% endif %}
+    </p>
+</div>
+{% endblock %}
