@@ -59,6 +59,14 @@
                     <option value="long" {% if filters.duration == "long" %}selected{% endif %}>Более 2 часов</option>
                 </select>
             </div>
+            <div>
+                <label for="f-sort">Сортировка</label>
+                <select id="f-sort" name="sort">
+                    <option value="rating" {% if filters.sort == "rating" or not filters.sort %}selected{% endif %}>По рейтингу</option>
+                    <option value="year" {% if filters.sort == "year" %}selected{% endif %}>По году</option>
+                    <option value="title" {% if filters.sort == "title" %}selected{% endif %}>По названию</option>
+                </select>
+            </div>
         </div>
         <button class="btn btn-primary" type="submit">Найти</button>
         <a class="btn" href="{% url 'catalog:catalog' %}">Сбросить</a>
@@ -79,17 +87,17 @@
     {% if page_obj.paginator.num_pages > 1 %}
         <div class="pager">
             {% if page_obj.has_previous %}
-                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ page_obj.previous_page_number }}">← Назад</a>
+                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&sort={{ filters.sort }}&page={{ page_obj.previous_page_number }}">← Назад</a>
             {% endif %}
             {% for num in page_obj.paginator.page_range %}
                 {% if num == page_obj.number %}
                     <span class="cur">{{ num }}</span>
                 {% else %}
-                    <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ num }}">{{ num }}</a>
+                    <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&sort={{ filters.sort }}&page={{ num }}">{{ num }}</a>
                 {% endif %}
             {% endfor %}
             {% if page_obj.has_next %}
-                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&page={{ page_obj.next_page_number }}">Вперёд →</a>
+                <a href="?q={{ filters.q|urlencode }}&genre={{ filters.genre }}&year={{ filters.year }}&country={{ filters.country|urlencode }}&rating={{ filters.rating }}&duration={{ filters.duration }}&sort={{ filters.sort }}&page={{ page_obj.next_page_number }}">Вперёд →</a>
             {% endif %}
         </div>
     {% endif %}

@@ -79,7 +79,10 @@ def catalog(request):
     q = request.GET.get("q", "").strip()
     if q:
         qs = qs.filter(
-            Q(title__icontains=q) | Q(original_title__icontains=q) | Q(director__icontains=q)
+            Q(title__icontains=q)
+            | Q(original_title__icontains=q)
+            | Q(director__icontains=q)
+            | Q(actors__icontains=q)
         )
 
     genre_id = request.GET.get("genre", "")
@@ -101,7 +104,13 @@ def catalog(request):
     duration = request.GET.get("duration", "")
     qs = _time_filter(qs, duration)
 
-    qs = qs.distinct().order_by("-rating", "title")
+    sort = request.GET.get("sort", "rating")
+    sort_map = {
+        "rating": "-rating",
+        "year": "-year",
+        "title": "title",
+    }
+    qs = qs.distinct().order_by(sort_map.get(sort, "-rating"), "title")
 
     paginator = Paginator(qs, 12)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -125,6 +134,7 @@ def catalog(request):
             "country": country,
             "rating": rating_min,
             "duration": duration,
+            "sort": sort,
         },
         "page_code": "catalog",
     }
